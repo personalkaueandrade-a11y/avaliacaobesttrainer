@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Avaliação de Personal — Best You</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#F7F6F2;color:#1a1a18;min-height:100vh;}
+.container{max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+.logo{font-size:18px;font-weight:600;letter-spacing:0.02em;color:#1a1a18;}
+.logo span{color:#B47B2A;}
+.tabs{display:flex;border-bottom:1px solid #E0DED6;margin-bottom:1.5rem;}
+.tab{font-size:13px;padding:10px 22px;cursor:pointer;color:#888780;border-bottom:2px solid transparent;transition:all 0.15s;background:none;border-top:none;border-left:none;border-right:none;}
+.tab:hover{color:#1a1a18;}
+.tab.active{color:#1a1a18;font-weight:600;border-bottom-color:#B47B2A;}
+.page{display:none;}.page.active{display:block;}
+.section-header{padding:1.5rem 0 1rem;}
+.section-header h1{font-size:22px;font-weight:600;color:#1a1a18;}
+.section-header p{font-size:13px;color:#888780;margin-top:4px;}
+.meta{display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.meta input{font-size:13px;padding:8px 12px;border:1px solid #E0DED6;border-radius:8px;background:#fff;color:#1a1a18;flex:1;min-width:130px;outline:none;}
+.meta input:focus{border-color:#B47B2A;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.5rem;}
+.stat{background:#fff;border:1px solid #E0DED6;border-radius:10px;padding:12px 14px;}
+.stat-label{font-size:11px;color:#888780;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.stat-value{font-size:22px;font-weight:600;color:#1a1a18;}
+.stat-sub{font-size:11px;color:#B0ADA4;margin-top:2px;}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:1.2rem;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#888780;}
+.ldot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.comp-card{background:#fff;border:1px solid #E0DED6;border-radius:12px;margin-bottom:10px;overflow:hidden;}
+.comp-header{padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;user-select:none;transition:background 0.1s;}
+.comp-header:hover{background:#FAFAF7;}
+.cicon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.cname{font-size:13px;font-weight:600;color:#1a1a18;flex:1;}
+.cscore{font-size:18px;font-weight:600;min-width:34px;text-align:right;}
+.chevron{font-size:10px;color:#B0ADA4;margin-left:6px;transition:transform 0.2s;}
+.chevron.open{transform:rotate(180deg);}
+.cbody{border-top:1px solid #E0DED6;max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.cbody.open{max-height:900px;}
+.brow{display:flex;align-items:flex-start;gap:12px;padding:10px 16px;border-bottom:1px solid #F0EEE8;}
+.brow:last-child{border-bottom:none;}
+.btext{font-size:12px;color:#555552;line-height:1.5;flex:1;padding-top:5px;}
+.stars{display:flex;gap:4px;flex-shrink:0;}
+.star{width:26px;height:26px;border:1px solid #E0DED6;border-radius:6px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#B0ADA4;transition:all 0.1s;font-weight:500;}
+.star:hover{background:#F7F6F2;border-color:#B47B2A;}
+.star.active{font-weight:700;}
+.obs-in{font-size:11px;width:100%;margin-top:5px;padding:5px 8px;border:1px solid #E0DED6;border-radius:6px;background:#FAFAF7;color:#1a1a18;resize:none;height:34px;outline:none;}
+.obs-in:focus{border-color:#B47B2A;}
+.pbar{flex:1;height:3px;background:#E0DED6;border-radius:2px;overflow:hidden;min-width:50px;}
+.pfill{height:100%;border-radius:2px;transition:width 0.3s;}
+.actions{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap;}
+.btn{font-size:13px;padding:8px 18px;border:1px solid #E0DED6;border-radius:8px;background:#fff;cursor:pointer;color:#1a1a18;font-weight:500;transition:all 0.15s;}
+.btn:hover{background:#F7F6F2;border-color:#B47B2A;}
+.btn-p{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+.btn-p:hover{background:#333;opacity:1;}
+.divider{height:1px;background:#E0DED6;margin:1.5rem 0;}
+.nb-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.5rem;}
+.nb-stat{background:#fff;border:1px solid #E0DED6;border-radius:10px;padding:12px 14px;}
+.nb-stat-label{font-size:11px;color:#888780;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.nb-stat-val{font-size:20px;font-weight:600;color:#1a1a18;}
+.nb-stat-sub{font-size:11px;color:#B0ADA4;margin-top:2px;}
+.pot-row{margin-bottom:1.2rem;}
+.pot-row-label{font-size:13px;color:#555552;margin-bottom:8px;}
+.pot-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.pot-btn{padding:7px 20px;font-size:13px;border:1px solid #E0DED6;border-radius:8px;cursor:pointer;background:#fff;color:#1a1a18;font-weight:500;transition:all 0.15s;}
+.pot-btn:hover{border-color:#B47B2A;}
+.pot-hint{font-size:11px;color:#B0ADA4;margin-top:7px;}
+.matrix-wrap{display:flex;gap:12px;align-items:flex-start;margin-bottom:1.5rem;}
+.y-label{font-size:11px;color:#888780;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;padding:4px 0;flex-shrink:0;}
+.matrix-col{flex:1;min-width:0;}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.cell{border-radius:10px;padding:10px 9px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid transparent;transition:all 0.15s;}
+.cell.active{border-width:2.5px;}
+.cell-num{font-size:20px;font-weight:700;line-height:1;}
+.cell-name{font-size:11px;font-weight:600;margin-top:3px;line-height:1.3;}
+.cell-tag{font-size:10px;margin-top:2px;opacity:0.7;line-height:1.3;}
+.cell-marker{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;align-self:flex-end;margin-top:4px;}
+.x-labels{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px;}
+.x-label{font-size:10px;color:#B0ADA4;text-align:center;}
+.x-title{font-size:11px;color:#888780;text-align:center;margin-top:5px;}
+.action-panel{border:1.5px solid #E0DED6;border-radius:12px;padding:18px;margin-bottom:1.5rem;background:#fff;}
+.ap-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.ap-badge{padding:4px 14px;border-radius:8px;font-size:12px;font-weight:700;}
+.ap-verdict{font-size:18px;font-weight:600;color:#1a1a18;}
+.ap-section{margin-bottom:14px;}
+.ap-label{font-size:11px;font-weight:700;color:#888780;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;}
+.ap-text{font-size:13px;color:#333330;line-height:1.65;}
+.ap-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px;}
+.ap-field{display:flex;flex-direction:column;gap:4px;}
+.ap-field label{font-size:11px;color:#888780;}
+.ap-field input{font-size:13px;padding:7px 10px;border:1px solid #E0DED6;border-radius:8px;background:#FAFAF7;color:#1a1a18;outline:none;}
+.ap-field input:focus{border-color:#B47B2A;}
+.ap-hint{font-size:11px;color:#B0ADA4;margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <div class="logo">Best <span>You</span> — Avaliação de Personal</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('av',this)">Avaliação</button>
+    <button class="tab" onclick="switchTab('nb',this)">Nine Box</button>
+  </div>
+
+  <div id="page-av" class="page active">
+    <div class="section-header">
+      <h1>Avaliação de comportamentos</h1>
+      <p>Avalie cada comportamento de 1 a 5</p>
+    </div>
+    <div class="meta">
+      <input type="text" id="nome" placeholder="Nome do personal" oninput="document.getElementById('nb-nome').textContent=this.value||'personal'"/>
+      <input type="text" id="avaliador" placeholder="Avaliador"/>
+      <input type="date" id="data"/>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-label">Nota geral</div><div class="stat-value" id="nota-geral">—</div><div class="stat-sub">de 5.0</div></div>
+      <div class="stat"><div class="stat-label">Avaliados</div><div class="stat-value" id="count">0</div><div class="stat-sub" id="count-total">de 0</div></div>
+      <div class="stat"><div class="stat-label">Melhor competência</div><div class="stat-value" style="font-size:12px;padding-top:6px;" id="melhor">—</div></div>
+      <div class="stat"><div class="stat-label">Ponto de atenção</div><div class="stat-value" style="font-size:12px;padding-top:6px;" id="atencao">—</div></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="ldot" style="background:#E24B4A;"></div>1 não demonstra</div>
+      <div class="legend-item"><div class="ldot" style="background:#EF9F27;"></div>2 raramente</div>
+      <div class="legend-item"><div class="ldot" style="background:#888780;"></div>3 às vezes</div>
+      <div class="legend-item"><div class="ldot" style="background:#1D9E75;"></div>4 com frequência</div>
+      <div class="legend-item"><div class="ldot" style="background:#378ADD;"></div>5 sempre / referência</div>
+    </div>
+    <div id="comp-container"></div>
+    <div class="actions">
+      <button class="btn" onclick="expandAll()">Expandir tudo</button>
+      <button class="btn" onclick="collapseAll()">Recolher tudo</button>
+      <button class="btn btn-p" onclick="switchTab('nb',document.querySelectorAll('.tab')[1])">Ver Nine Box →</button>
+      <button class="btn" onclick="exportar()">Exportar resumo ↗</button>
+    </div>
+  </div>
+
+  <div id="page-nb" class="page">
+    <div class="section-header">
+      <h1>Nine Box — <span id="nb-nome">personal</span></h1>
+      <p>Quadrantes 1–3 = desligar · 4–6 = desenvolver · 7–8 = manter/desenvolver · 9 = promover</p>
+    </div>
+    <div class="nb-top">
+      <div class="nb-stat"><div class="nb-stat-label">Desempenho</div><div class="nb-stat-val" id="nb-desemp">—</div><div class="nb-stat-sub">calculado automaticamente</div></div>
+      <div class="nb-stat"><div class="nb-stat-label">Potencial sugerido</div><div class="nb-stat-val" id="nb-pot-sug">—</div><div class="nb-stat-sub">mentalidade + equipe</div></div>
+      <div class="nb-stat"><div class="nb-stat-label">Quadrante</div><div class="nb-stat-val" id="nb-quad-num" style="font-size:32px;">—</div></div>
+      <div class="nb-stat"><div class="nb-stat-label">Veredito</div><div class="nb-stat-val" id="nb-verdict" style="font-size:13px;padding-top:5px;">—</div></div>
+    </div>
+    <div class="pot-row">
+      <div class="pot-row-label">Confirme ou ajuste o potencial:</div>
+      <div class="pot-btns">
+        <div class="pot-btn" id="pb-1" onclick="setPot(1)">Baixo</div>
+        <div class="pot-btn" id="pb-2" onclick="setPot(2)">Médio</div>
+        <div class="pot-btn" id="pb-3" onclick="setPot(3)">Alto</div>
+      </div>
+      <div class="pot-hint" id="pot-hint">Preencha a avaliação para ver a sugestão automática.</div>
+    </div>
+    <div class="matrix-wrap">
+      <div class="y-label">Potencial →</div>
+      <div class="matrix-col">
+        <div class="matrix" id="matrix"></div>
+        <div class="x-labels">
+          <div class="x-label">Baixo desempenho</div>
+          <div class="x-label">Médio desempenho</div>
+          <div class="x-label">Alto desempenho</div>
+        </div>
+        <div class="x-title">Desempenho →</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div id="action-panel" style="display:none;"></div>
+    <div class="actions">
+      <button class="btn" onclick="switchTab('av',document.querySelectorAll('.tab')[0])">← Avaliação</button>
+      <button class="btn btn-p" onclick="exportar()">Exportar resumo ↗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SC=['#E24B4A','#EF9F27','#888780','#1D9E75','#378ADD'];
+const SB=['#FCEBEB','#FAEEDA','#F1EFE8','#E1F5EE','#E6F1FB'];
+const notas={},obsT={};
+let potManual=null;
+
+const COMPS=[
+  {icon:"🌟",nome:"Cultura Best You",cor:"background:#FAEEDA;color:#633806;",pot:0,
+   beh:[
+     "Vive e promove um estilo de vida ativo, sendo referência de saúde e movimento dentro e fora do estúdio",
+     "Entrega excelência no atendimento com atenção genuína aos detalhes — desde a preparação da sessão até o encerramento",
+     "Imprime sua identidade no atendimento sem abrir mão da qualidade e do padrão premium que o aluno espera",
+     "Conecta alunos entre si e com o propósito do estúdio, construindo senso de comunidade e pertencimento"
+   ]},
+  {icon:"🏋️",nome:"Domínio técnico",cor:"background:#E6F1FB;color:#0C447C;",pot:0,
+   beh:[
+     "Monta periodizações adequadas ao perfil, objetivo e histórico de cada aluno",
+     "Corrige execução com clareza e precisão, sem expor ou constranger o aluno",
+     "Atualiza protocolos com base na evolução e nos feedbacks recebidos",
+     "Domina ao menos duas metodologias de treino e sabe explicar o porquê de cada escolha",
+     "Busca atualização técnica por conta própria, sem depender do estúdio para isso"
+   ]},
+  {icon:"🤝",nome:"Relacionamento e retenção",cor:"background:#EAF3DE;color:#27500A;",pot:0,
+   beh:[
+     "Lembra de detalhes pessoais do aluno: trabalho, família, rotina e preferências",
+     "Demonstra interesse genuíno fora do contexto do treino",
+     "Antecipa sinais de desmotivação antes que o aluno os verbalize",
+     "Mantém contato ativo entre sessões quando relevante",
+     "Celebra conquistas do aluno, por menores que sejam"
+   ]},
+  {icon:"💬",nome:"Comunicação e presença",cor:"background:#FBEAF0;color:#72243E;",pot:0,
+   beh:[
+     "Chega antes do aluno e está preparado quando ele entra",
+     "Adapta o vocabulário e o tom ao perfil de cada aluno",
+     "Não usa o celular durante a sessão, salvo em emergência",
+     "Explica o objetivo de cada exercício de forma simples e motivadora",
+     "Sabe ouvir sem interromper e valida a percepção do aluno antes de responder"
+   ]},
+  {icon:"📈",nome:"Orientação a resultado",cor:"background:#E6F1FB;color:#0C447C;",pot:0,
+   beh:[
+     "Registra e apresenta evolução do aluno periodicamente, com dados concretos",
+     "Propõe ajustes de forma proativa, sem esperar o aluno pedir",
+     "Conecta o treino ao objetivo de vida do aluno, não só ao físico",
+     "Identifica quando um aluno está estagnado e apresenta solução antes da próxima sessão",
+     "Define metas mensuráveis com o aluno e revisita periodicamente"
+   ]},
+  {icon:"💼",nome:"Postura profissional",cor:"background:#FAEEDA;color:#633806;",pot:0,
+   beh:[
+     "Mantém aparência alinhada ao padrão do estúdio em todas as sessões",
+     "Cumpre horários de entrada e encerramento sem exceções",
+     "Representa a marca com cuidado nas redes sociais e em ambientes externos",
+     "Trata situações de conflito com maturidade, sem expor o estúdio ou o aluno",
+     "Mantém postura positiva mesmo em dias difíceis, sem transferir isso para o aluno"
+   ]},
+  {icon:"🔄",nome:"Trabalho em equipe",cor:"background:#F1EFE8;color:#444441;",pot:1,
+   beh:[
+     "Compartilha aprendizados e estratégias com o time sem ser provocado",
+     "Cobre colegas quando necessário sem comprometer a qualidade do atendimento",
+     "Alinha conduta e comunicação com os padrões definidos pela gestão",
+     "Dá e recebe feedback com abertura e sem defensividade",
+     "Contribui para o clima do estúdio, não apenas para o próprio resultado"
+   ]},
+  {icon:"💰",nome:"Comercial e renovação",cor:"background:#EAF3DE;color:#27500A;",pot:0,
+   beh:[
+     "Identifica o momento certo para iniciar a conversa de renovação com o aluno",
+     "Apresenta o valor do trabalho de forma natural, sem forçar venda",
+     "Conhece os planos e diferenciais do estúdio e os comunica com segurança",
+     "Faz indicações de outros serviços do estúdio quando percebe oportunidade real",
+     "Mantém a taxa de retenção de seus alunos como um indicador pessoal de sucesso"
+   ]},
+  {icon:"🧠",nome:"Mentalidade de crescimento",cor:"background:#EEEDFE;color:#3C3489;",pot:1,
+   beh:[
+     "Busca atualização técnica e comportamental de forma autônoma",
+     "Aceita críticas e as transforma em plano de ação concreto",
+     "Observa o que os colegas fazem bem e incorpora na própria prática",
+     "Propõe melhorias nos processos do estúdio quando identifica uma oportunidade",
+     "Enxerga cada aluno difícil como uma chance de desenvolver uma nova habilidade"
+   ]},
+  {icon:"📅",nome:"Controle de aulas",cor:"background:#FAECE7;color:#712B13;",pot:0,
+   beh:[
+     "Oferece reposição proativamente sempre que uma aula é cancelada, sem esperar o aluno solicitar",
+     "Controla e garante que todas as reposições pendentes sejam agendadas e realizadas dentro do prazo do plano",
+     "Monitora a frequência dos alunos e age quando identifica queda de presença — com contato e escuta ativa",
+     "Registra faltas e presenças com consistência, mantendo o histórico sempre atualizado",
+     "Comunica ao aluno com clareza o saldo de aulas disponíveis, reposições em aberto e validade do plano"
+   ]}
+];
+
+const CELLS=[
+  {n:7,nome:"Diamante bruto",tag:"Alto pot · Baixo desemp",verdict:"Desenvolver",bg:"#EAF3DE",tc:"#27500A",dc:"#3B6D11",
+   diagnostico:"Alto potencial identificado, mas entrega ainda abaixo do esperado. Pode indicar falta de clareza sobre expectativas, ausência de mentoria ou obstáculos externos que impedem a performance.",
+   acao:"Plano de desenvolvimento acelerado. Conversas semanais de alinhamento com foco em remover obstáculos. Definir metas de curto prazo com check-in quinzenal.",
+   prazoPadrao:"90 dias",semanasTreino:"8 semanas de acompanhamento semanal",metaRevisao:"Reavaliar ao final do ciclo de 90 dias"},
+  {n:8,nome:"Alta performance",tag:"Alto pot · Médio desemp",verdict:"Desenvolver e reter",bg:"#E6F1FB",tc:"#0C447C",dc:"#185FA5",
+   diagnostico:"Combinação forte de potencial e entrega consistente. Está próximo do topo mas ainda tem espaço de evolução. Risco de perda para o mercado se não houver reconhecimento e desafio contínuo.",
+   acao:"Preparar para papel de referência ou liderança técnica. Oferecer projetos desafiadores, mentoria de pares e reconhecimento formal. Conversa sobre plano de carreira dentro do estúdio.",
+   prazoPadrao:"60 dias",semanasTreino:"4 semanas de desenvolvimento focado",metaRevisao:"Definir próximo nível de responsabilidade em 60 dias"},
+  {n:9,nome:"Estrela",tag:"Alto pot · Alto desemp",verdict:"Promover",bg:"#EEEDFE",tc:"#3C3489",dc:"#534AB7",
+   diagnostico:"Melhor combinação possível. Alta entrega com alto potencial de crescimento. É a referência do time e influencia positivamente o ambiente. Deve ser tratado como ativo estratégico do estúdio.",
+   acao:"Promover ou ampliar responsabilidades imediatamente. Reconhecimento público, envolvimento em decisões e plano de carreira claro. Risco de desmotivação se ficar estagnado.",
+   prazoPadrao:"30 dias",semanasTreino:"Imediato — sem necessidade de ciclo formal",metaRevisao:"Definir nova função ou responsabilidade em até 30 dias"},
+  {n:4,nome:"Em observação",tag:"Méd pot · Baixo desemp",verdict:"Desenvolver ou desligar",bg:"#FAEEDA",tc:"#633806",dc:"#854F0B",
+   diagnostico:"Potencial moderado com entrega abaixo do mínimo esperado. Pode estar desmotivado, com dificuldades técnicas não endereçadas ou desalinhado com a cultura do estúdio.",
+   acao:"Conversa direta com diagnóstico claro. PDI com metas objetivas e prazo definido. Se não houver evolução mensurável em 60 dias, iniciar processo de desligamento.",
+   prazoPadrao:"60 dias",semanasTreino:"6 semanas com acompanhamento quinzenal",metaRevisao:"Avaliar evolução obrigatória em 60 dias — sem melhora, desligar"},
+  {n:5,nome:"Sólido",tag:"Méd pot · Médio desemp",verdict:"Manter",bg:"#F1EFE8",tc:"#444441",dc:"#5F5E5A",
+   diagnostico:"Entrega consistente e confiável. Não é uma estrela, mas é o pilar operacional do time. Tende a ser estável, previsível e comprometido com o dia a dia.",
+   acao:"Manter engajado com reconhecimento regular. Evitar sobrecarga ou subaproveitamento. Oferecer pequenos desafios para manter motivação sem pressionar crescimento forçado.",
+   prazoPadrao:"—",semanasTreino:"Sem necessidade de ciclo formal",metaRevisao:"Manutenção contínua — check-in semestral"},
+  {n:6,nome:"Especialista",tag:"Méd pot · Alto desemp",verdict:"Manter e valorizar",bg:"#EAF3DE",tc:"#27500A",dc:"#3B6D11",
+   diagnostico:"Entrega alta com potencial de crescimento limitado — mas isso não é problema. É um especialista que domina sua função e agrega valor real.",
+   acao:"Reconhecer expertise publicamente. Dar autonomia total na função atual. Não forçar promoção. Pode atuar como mentor técnico de personais mais novos.",
+   prazoPadrao:"—",semanasTreino:"Sem necessidade de ciclo formal",metaRevisao:"Avaliação anual de satisfação e engajamento"},
+  {n:1,nome:"Risco",tag:"Baixo pot · Baixo desemp",verdict:"Desligar",bg:"#FCEBEB",tc:"#791F1F",dc:"#A32D2D",
+   diagnostico:"Baixo desempenho e baixo potencial de crescimento. Representa risco operacional, de clima e de qualidade de entrega para os alunos. Manutenção gera custo sem retorno.",
+   acao:"PDI de 30 dias como última oportunidade formal. Se não houver evolução clara e documentada, iniciar processo de desligamento imediato.",
+   prazoPadrao:"30 dias",semanasTreino:"4 semanas — última oportunidade",metaRevisao:"Reavaliação obrigatória em 30 dias — decisão final"},
+  {n:2,nome:"Executante",tag:"Baixo pot · Médio desemp",verdict:"Manter em função definida",bg:"#FAEEDA",tc:"#633806",dc:"#854F0B",
+   diagnostico:"Desempenho médio com teto de crescimento baixo. Funciona bem em funções estruturadas, com rotinas claras e sem necessidade de autonomia ou iniciativa.",
+   acao:"Manter em função bem delimitada. Não investir em trilha de liderança. Garantir que as expectativas estão claras.",
+   prazoPadrao:"—",semanasTreino:"Sem necessidade de ciclo formal",metaRevisao:"Check-in semestral de alinhamento de expectativas"},
+  {n:3,nome:"Entregador",tag:"Baixo pot · Alto desemp",verdict:"Manter e estabilizar",bg:"#FAECE7",tc:"#712B13",dc:"#993C1D",
+   diagnostico:"Alta entrega com potencial limitado de crescimento. Confiável na execução, mas improvável que evolua para papéis de maior complexidade. Valioso enquanto estiver motivado.",
+   acao:"Reconhecer consistência e estabilidade. Não pressionar crescimento que não é natural para o perfil. Manter ambiente que favoreça sua performance atual.",
+   prazoPadrao:"—",semanasTreino:"Sem necessidade de ciclo formal",metaRevisao:"Avaliação anual com foco em retenção"},
+];
+
+const prazos={};
+
+function totalBeh(){return COMPS.reduce((a,c)=>a+c.beh.length,0);}
+function scolor(a){if(!a)return'#1a1a18';if(a<2)return'#E24B4A';if(a<3)return'#EF9F27';if(a<4)return'#888780';if(a<4.5)return'#1D9E75';return'#378ADD';}
+function setNota(ci,bi,val){notas[ci+'-'+bi]=val;renderStars(ci,bi,val);updateCS(ci);updateSummary();}
+function renderStars(ci,bi,val){
+  const c=document.getElementById('s-'+ci+'-'+bi);if(!c)return;c.innerHTML='';
+  for(let s=1;s<=5;s++){const b=document.createElement('div');b.className='star'+(s<=val?' active':'');b.textContent=s;
+    if(s<=val){b.style.borderColor=SC[val-1];b.style.background=SB[val-1];b.style.color=SC[val-1];}
+    b.onclick=()=>setNota(ci,bi,s);c.appendChild(b);}
+}
+function getCA(ci){const sc=[];for(let b=0;b<COMPS[ci].beh.length;b++){const v=notas[ci+'-'+b];if(v)sc.push(v);}return sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null;}
+function getGA(){const all=Object.values(notas);return all.length?all.reduce((a,b)=>a+b,0)/all.length:null;}
+function updateCS(ci){
+  const a=getCA(ci);const e=document.getElementById('cs-'+ci);if(e){e.textContent=a?a.toFixed(1):'—';e.style.color=scolor(a);}
+  const f=document.getElementById('cf-'+ci);if(f){f.style.width=a?(a/5*100)+'%':'0%';f.style.background=scolor(a);}
+}
+function updateSummary(){
+  const all=Object.values(notas);
+  document.getElementById('count').textContent=all.length;
+  document.getElementById('count-total').textContent='de '+totalBeh();
+  const g=getGA();const ng=document.getElementById('nota-geral');ng.textContent=g?g.toFixed(1):'—';ng.style.color=scolor(g);
+  let bI=null,bV=-1,wI=null,wV=99;
+  for(let i=0;i<COMPS.length;i++){const a=getCA(i);if(a!==null){if(a>bV){bV=a;bI=i;}if(a<wV){wV=a;wI=i;}}}
+  document.getElementById('melhor').textContent=bI!==null?COMPS[bI].nome:'—';
+  document.getElementById('atencao').textContent=wI!==null?COMPS[wI].nome:'—';
+}
+function getSugPot(){
+  const pc=COMPS.map((c,i)=>c.pot?getCA(i):null).filter(v=>v!==null);
+  if(!pc.length)return null;const avg=pc.reduce((a,b)=>a+b,0)/pc.length;
+  return avg>=4?3:avg>=2.5?2:1;
+}
+function setPot(v){
+  potManual=v;
+  ['pb-1','pb-2','pb-3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(i+1===v){el.style.borderColor='#B47B2A';el.style.color='#633806';el.style.background='#FAEEDA';}
+    else{el.style.borderColor='';el.style.color='';el.style.background='';}
+  });
+  renderNB();
+}
+function getNBIdx(g,pot){const col=g<2.5?0:g<4?1:2;const row=pot===3?0:pot===2?1:2;return row*3+col;}
+function getVerdictColor(v){
+  if(v.includes('Desligar'))return{bg:'#FCEBEB',tc:'#791F1F'};
+  if(v.includes('Promover'))return{bg:'#EEEDFE',tc:'#3C3489'};
+  if(v.includes('Desenvolver'))return{bg:'#FAEEDA',tc:'#633806'};
+  return{bg:'#F1EFE8',tc:'#444441'};
+}
+function renderNB(){
+  const g=getGA();const sug=getSugPot();const pot=potManual||sug;
+  document.getElementById('nb-desemp').textContent=g?g.toFixed(1):'—';
+  document.getElementById('nb-desemp').style.color=scolor(g);
+  const pL=['—','Baixo','Médio','Alto'];
+  document.getElementById('nb-pot-sug').textContent=sug?pL[sug]:'Avalie primeiro';
+  if(!potManual&&sug){
+    ['pb-1','pb-2','pb-3'].forEach((id,i)=>{
+      const el=document.getElementById(id);
+      if(i+1===sug){el.style.borderColor='#B47B2A';el.style.color='#633806';el.style.background='#FAEEDA';}
+      else{el.style.borderColor='';el.style.color='';el.style.background='';}
+    });
+    document.getElementById('pot-hint').textContent='Sugestão automática com base em Mentalidade de crescimento + Trabalho em equipe. Você pode ajustar.';
+  } else if(!sug){
+    document.getElementById('pot-hint').textContent='Preencha a avaliação para ver a sugestão automática.';
+  }
+  let activeIdx=-1;if(g&&pot){activeIdx=getNBIdx(g,pot);}
+  const cell=activeIdx>=0?CELLS[activeIdx]:null;
+  document.getElementById('nb-quad-num').textContent=cell?cell.n:'—';
+  document.getElementById('nb-quad-num').style.color=cell?cell.tc:'#1a1a18';
+  document.getElementById('nb-verdict').textContent=cell?cell.verdict:'—';
+  document.getElementById('nb-verdict').style.color=cell?cell.tc:'#1a1a18';
+  const mat=document.getElementById('matrix');mat.innerHTML='';
+  CELLS.forEach((c,idx)=>{
+    const div=document.createElement('div');div.className='cell'+(idx===activeIdx?' active':'');
+    div.style.background=c.bg;div.style.borderColor=idx===activeIdx?c.tc:'transparent';
+    div.innerHTML=`<div><div class="cell-num" style="color:${c.tc};">${c.n}</div><div class="cell-name" style="color:${c.tc};">${c.nome}</div><div class="cell-tag" style="color:${c.dc};">${c.tag}</div></div>`
+      +(idx===activeIdx?`<div class="cell-marker" style="background:${c.tc};color:${c.bg};">★</div>`:'');
+    mat.appendChild(div);
+  });
+  const ap=document.getElementById('action-panel');
+  if(!cell){ap.style.display='none';return;}
+  ap.style.display='block';
+  ap.style.borderColor=cell.tc;
+  const vc=getVerdictColor(cell.verdict);
+  if(!prazos[cell.n]){prazos[cell.n]={prazo:cell.prazoPadrao,semanas:cell.semanasTreino,meta:cell.metaRevisao};}
+  ap.innerHTML=`
+    <div class="ap-header">
+      <div class="ap-badge" style="background:${vc.bg};color:${vc.tc};">${cell.verdict}</div>
+      <div class="ap-verdict">${cell.nome} — quadrante ${cell.n}</div>
+    </div>
+    <div class="ap-section"><div class="ap-label">Diagnóstico</div><div class="ap-text">${cell.diagnostico}</div></div>
+    <div class="ap-section"><div class="ap-label">Recomendação</div><div class="ap-text">${cell.acao}</div></div>
+    <div class="ap-section">
+      <div class="ap-label">Plano de acompanhamento — edite para este personal</div>
+      <div class="ap-fields">
+        <div class="ap-field"><label>Prazo de revisão</label><input type="text" value="${prazos[cell.n].prazo}" oninput="prazos[${cell.n}].prazo=this.value"/></div>
+        <div class="ap-field"><label>Semanas de acompanhamento</label><input type="text" value="${prazos[cell.n].semanas}" oninput="prazos[${cell.n}].semanas=this.value"/></div>
+        <div class="ap-field"><label>Meta de revisão</label><input type="text" value="${prazos[cell.n].meta}" oninput="prazos[${cell.n}].meta=this.value"/></div>
+      </div>
+      <div class="ap-hint">Os valores acima serão incluídos no exportar.</div>
+    </div>`;
+}
+function buildUI(){
+  const c=document.getElementById('comp-container');c.innerHTML='';
+  document.getElementById('count-total').textContent='de '+totalBeh();
+  COMPS.forEach((comp,ci)=>{
+    const card=document.createElement('div');card.className='comp-card';
+    const rows=comp.beh.map((b,bi)=>`
+      <div class="brow">
+        <div class="btext">${b}</div>
+        <div><div class="stars" id="s-${ci}-${bi}">${[1,2,3,4,5].map(s=>`<div class="star" onclick="setNota(${ci},${bi},${s})">${s}</div>`).join('')}</div>
+        <textarea class="obs-in" placeholder="Observação..." oninput="obsT['${ci}-${bi}']=this.value"></textarea></div>
+      </div>`).join('');
+    card.innerHTML=`
+      <div class="comp-header" onclick="toggleCard(${ci})">
+        <div class="cicon" style="${comp.cor}">${comp.icon}</div>
+        <div class="cname">${comp.nome}</div>
+        <div style="text-align:right;"><div class="cscore" id="cs-${ci}">—</div><div style="font-size:10px;color:#B0ADA4;">média</div></div>
+        <div style="width:50px;"><div class="pbar"><div class="pfill" id="cf-${ci}" style="width:0%;background:#E0DED6;"></div></div></div>
+        <div class="chevron" id="chev-${ci}">▼</div>
+      </div>
+      <div class="cbody" id="body-${ci}">${rows}</div>`;
+    c.appendChild(card);
+  });
+}
+function toggleCard(ci){document.getElementById('body-'+ci).classList.toggle('open');document.getElementById('chev-'+ci).classList.toggle('open');}
+function expandAll(){COMPS.forEach((_,i)=>{document.getElementById('body-'+i).classList.add('open');document.getElementById('chev-'+i).classList.add('open');});}
+function collapseAll(){COMPS.forEach((_,i)=>{document.getElementById('body-'+i).classList.remove('open');document.getElementById('chev-'+i).classList.remove('open');});}
+function switchTab(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');btn.classList.add('active');
+  if(id==='nb')renderNB();
+}
+function exportar(){
+  const nome=document.getElementById('nome').value||'Não informado';
+  const aval=document.getElementById('avaliador').value||'Não informado';
+  const data=document.getElementById('data').value||'Não informado';
+  const g=getGA();const pot=potManual||getSugPot();
+  const pL=['—','Baixo','Médio','Alto'];
+  let activeIdx=-1;if(g&&pot)activeIdx=getNBIdx(g,pot);
+  const cell=activeIdx>=0?CELLS[activeIdx]:null;
+  const pd=cell&&prazos[cell.n]?prazos[cell.n]:{prazo:'—',semanas:'—',meta:'—'};
+  let txt='AVALIAÇÃO DE PERSONAL — BEST YOU\n'+'='.repeat(40)+'\n';
+  txt+=`Personal: ${nome}\nAvaliador: ${aval}\nData: ${data}\n`;
+  txt+=`Nota geral: ${g?g.toFixed(1):'—'}/5.0 | Comportamentos avaliados: ${Object.values(notas).length}/${totalBeh()}\n`;
+  txt+=`Potencial: ${pL[pot]||'—'}\n`;
+  if(cell){
+    txt+=`Quadrante: ${cell.n} — ${cell.nome}\nVeredito: ${cell.verdict}\n\n`;
+    txt+=`DIAGNÓSTICO:\n${cell.diagnostico}\n\nRECOMENDAÇÃO:\n${cell.acao}\n\n`;
+    txt+=`PLANO DE ACOMPANHAMENTO:\n  Prazo de revisão: ${pd.prazo}\n  Acompanhamento: ${pd.semanas}\n  Meta de revisão: ${pd.meta}\n`;
+  }
+  txt+='\n'+'='.repeat(40)+'\nDETALHE POR COMPETÊNCIA\n'+'='.repeat(40)+'\n';
+  COMPS.forEach((comp,ci)=>{
+    const a=getCA(ci);
+    txt+=`\n${comp.icon} ${comp.nome} — média: ${a?a.toFixed(1):'—'}\n`;
+    comp.beh.forEach((b,bi)=>{const v=notas[ci+'-'+bi];const ob=obsT[ci+'-'+bi]||'';txt+=`  ${bi+1}. [${v||'?'}] ${b}${ob?'\n     Obs: '+ob:''}\n`;});
+  });
+  const blob=new Blob([txt],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='avaliacao_'+nome.replace(/\s/g,'_')+'.txt';a.click();
+  URL.revokeObjectURL(url);
+}
+buildUI();
+document.getElementById('data').valueAsDate=new Date();
+</script>
+</body>
+</html>
